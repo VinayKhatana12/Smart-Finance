@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../lib/apiClient';
 import { loginSchema, type LoginValues } from '../../schemas/auth';
 import { LogoMark } from '../../components/Logo';
+import { InstallAppModal, useInstallAction } from '../../components/InstallAppModal';
 import { Button } from '../../components/ui/Button';
 import { Field, Input, PasswordInput } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toaster';
@@ -16,6 +17,7 @@ export function LoginPage() {
   const location = useLocation();
   const { showToast } = useToast();
   const [formError, setFormError] = useState<string | null>(null);
+  const { isInstalled, modalOpen, closeModal, triggerInstall } = useInstallAction();
 
   const {
     register,
@@ -104,7 +106,20 @@ export function LoginPage() {
             Forgot password?
           </Link>
         </p>
+
+        {!isInstalled ? (
+          <p className="mt-3 text-sm text-muted">
+            <button
+              type="button"
+              onClick={() => void triggerInstall()}
+              className="cursor-pointer font-medium text-accent-ink hover:underline"
+            >
+              Install on this device
+            </button>
+          </p>
+        ) : null}
       </div>
+      <InstallAppModal open={modalOpen} onClose={closeModal} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import type { Server } from 'node:http';
 import { createApp } from './app.js';
 import { connectDatabase, disconnectDatabase, prisma } from './db/prisma.js';
+import { ensureSystemCategories } from './db/systemCategories.js';
 import { env, isProd } from './config/env.js';
 import { logger } from './utils/logger.js';
 import { generateDueTransactions } from './services/recurring.service.js';
@@ -10,7 +11,10 @@ import { monthRangeInTz, currentMonthKey, parseMonthKey } from './utils/time.js'
 
 async function bootstrap(): Promise<Server> {
   const connected = await connectDatabase();
-  if (!connected) {
+  if (connected) {
+    const seeded = await ensureSystemCategories();
+    if (seeded > 0) logger.info(`Seeded ${seeded} system categories`);
+  } else {
     if (isProd) {
       logger.error('Cannot start in production without a database connection.');
       process.exit(1);

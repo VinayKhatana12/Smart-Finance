@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../lib/cn';
+import { InstallAppModal, useInstallAction } from '../components/InstallAppModal';
 import { DashboardFragment, AddTransactionFragment, BudgetCalculatorFragment, ReportFragment, type FragmentPart } from './fragments';
 
 const HERO_IMAGES = [
@@ -37,7 +38,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
   );
 }
 
-function Hero() {
+function Hero({ onInstall, showInstall }: { onInstall: () => void; showInstall: boolean }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [docked, setDocked] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -104,6 +105,11 @@ function Hero() {
             <a href="#faq" className="hover:underline">
               FAQ
             </a>
+            {showInstall ? (
+              <button type="button" onClick={onInstall} className="cursor-pointer hover:underline">
+                Install app
+              </button>
+            ) : null}
             <Link to="/login" className="hover:underline">
               Sign in
             </Link>
@@ -137,6 +143,11 @@ function Hero() {
             <a href="#how" className="hover:underline">
               How it works
             </a>
+            {showInstall ? (
+              <button type="button" onClick={onInstall} className="cursor-pointer hover:underline">
+                Install app
+              </button>
+            ) : null}
             <Link to="/login" className="hover:underline">
               Sign in
             </Link>
@@ -158,6 +169,15 @@ function Hero() {
           >
             Create free account
           </Link>
+          {showInstall ? (
+            <button
+              type="button"
+              onClick={onInstall}
+              className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#f3f5f7]/40 text-[14px] font-medium text-[#f3f5f7]"
+            >
+              Install on this device
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -419,7 +439,7 @@ function Faq() {
   );
 }
 
-function ClosingCall() {
+function ClosingCall({ onInstall, showInstall }: { onInstall: () => void; showInstall: boolean }) {
   return (
     <section className="px-5 pb-[20svh] pt-[30svh] md:px-10">
       <div className="md:ml-[30%] md:max-w-[560px]">
@@ -427,7 +447,7 @@ function ClosingCall() {
           <p className="max-w-[34ch] text-[18px] leading-snug text-ink md:text-[21px]">
             Open a free account, record this month, and read the plan tonight.
           </p>
-          <div className="mt-6 flex items-center gap-5">
+          <div className="mt-6 flex flex-wrap items-center gap-5">
             <Link
               to="/signup"
               className="inline-flex h-10 items-center rounded-[10px] bg-accent px-[18px] text-[15px] font-medium text-white transition-colors hover:bg-[#1a55bd] active:scale-[0.98]"
@@ -437,6 +457,11 @@ function ClosingCall() {
             <Link to="/login" className="text-[15px] text-ink hover:underline">
               Sign in
             </Link>
+            {showInstall ? (
+              <button type="button" onClick={onInstall} className="cursor-pointer text-[15px] text-accent-ink hover:underline">
+                Install app
+              </button>
+            ) : null}
           </div>
         </Reveal>
       </div>
@@ -444,7 +469,7 @@ function ClosingCall() {
   );
 }
 
-function Footer() {
+function Footer({ onInstall, showInstall }: { onInstall: () => void; showInstall: boolean }) {
   return (
     <footer className="px-5 pb-8 md:px-10">
       <div className="grid grid-cols-1 items-baseline gap-3 text-sm md:grid-cols-3">
@@ -465,6 +490,11 @@ function Footer() {
           <Link to="/signup" className="text-ink hover:underline">
             Create account
           </Link>
+          {showInstall ? (
+            <button type="button" onClick={onInstall} className="cursor-pointer text-ink hover:underline">
+              Install app
+            </button>
+          ) : null}
         </nav>
         <p className="text-muted md:text-right">© 2026 · Privacy</p>
       </div>
@@ -479,15 +509,19 @@ function Footer() {
 }
 
 export function LandingPage() {
+  const { isInstalled, modalOpen, closeModal, triggerInstall } = useInstallAction();
+  const showInstall = !isInstalled;
+
   return (
     <div className="bg-ground">
-      <Hero />
+      <Hero onInstall={() => void triggerInstall()} showInstall={showInstall} />
       <Features />
       <HowItWorks />
       <Benefits />
       <Faq />
-      <ClosingCall />
-      <Footer />
+      <ClosingCall onInstall={() => void triggerInstall()} showInstall={showInstall} />
+      <Footer onInstall={() => void triggerInstall()} showInstall={showInstall} />
+      <InstallAppModal open={modalOpen} onClose={closeModal} />
     </div>
   );
 }

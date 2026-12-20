@@ -11,7 +11,7 @@ import { Field, Input, Select } from '../../components/ui/Field';
 import { Pill } from '../../components/ui/Pill';
 import { useToast } from '../../components/ui/Toaster';
 import { useLogout, useMe, useUpdateProfile } from '../auth/hooks';
-import { usePwa } from '../../lib/pwa';
+import { InstallAppModal, useInstallAction } from '../../components/InstallAppModal';
 import { changePasswordRequest } from './api';
 
 const passwordSchema = z
@@ -75,8 +75,7 @@ export function SettingsPage() {
   const { showToast } = useToast();
   const [saved, setSaved] = useState(false);
   const [theme] = useState<'light'>('light');
-  const { offlineReady, installPrompt } = usePwa();
-  void offlineReady;
+  const { offlineReady, canPromptInstall, isInstalled, isNative, modalOpen, closeModal, triggerInstall } = useInstallAction();
   const [notifications, setNotifications] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('sf-notifications') ?? '{}') as { weekly?: boolean; alerts?: boolean };
@@ -292,27 +291,36 @@ export function SettingsPage() {
 
         <SettingsSection
           title="Install the app"
-          description="Smart Finance is a Progressive Web App - install it for a standalone window, a home-screen icon and offline access to your ledger."
+          description="Smart Finance works on desktop, Android, iPhone and iPad — install it for a standalone window, home-screen icon and offline ledger queue."
         >
           <div className="flex flex-col gap-3">
-            {installPrompt ? (
-              <div className="flex items-center justify-between gap-4 py-1">
-                <p className="text-sm text-muted">Your browser supports one-tap installation.</p>
-                <Button size="sm" onClick={() => void installPrompt.prompt().catch(() => showToast('Installation was dismissed.', 'info'))}>
-                  Install
-                </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-medium text-ink">
+                  {isInstalled ? (isNative ? 'Native Android app' : 'Installed on this device') : 'Install on this device'}
+                </p>
+                {isInstalled ? <Pill tone="positive">Installed</Pill> : null}
+                {offlineReady && !isInstalled ? <Pill tone="positive">Ready offline</Pill> : null}
               </div>
-            ) : null}
+              {!isInstalled ? (
+                <Button size="sm" onClick={() => void triggerInstall()}>
+                  {canPromptInstall ? 'Install now' : 'Install guide'}
+                </Button>
+              ) : null}
+            </div>
             <details className="rounded-[8px] px-3 py-2 hover:bg-active/50">
-              <summary className="cursor-pointer list-none text-sm font-medium text-ink">Installation guide</summary>
+              <summary className="cursor-pointer list-none text-sm font-medium text-ink">Instructions for all devices</summary>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-muted marker:text-muted">
-                <li>Chrome (Android/desktop): menu - "Install app", or the install icon in the address bar.</li>
-                <li>Safari (iOS): Share - "Add to Home Screen".</li>
-                <li>Edge (desktop): menu - Apps - "Install this site as an app".</li>
+                <li>Desktop (Chrome, Edge, Brave): click the install icon in the address bar or menu → Apps → Install.</li>
+                <li>macOS Safari: File → Add to Dock.</li>
+                <li>Android (Chrome, Edge, Samsung Internet): menu (⋮) → Install app.</li>
+                <li>iPhone &amp; iPad (Safari): Share → Add to Home Screen → Add.</li>
               </ul>
             </details>
             <p className="text-[13px] text-muted">
-              {offlineReady ? 'Installed and ready to work offline.' : 'The offline app shell downloads automatically after your first visit.'}
+              {offlineReady
+                ? 'Offline app shell is cached and ready.'
+                : 'The offline app shell downloads automatically in supported browsers.'}
             </p>
           </div>
         </SettingsSection>
@@ -329,6 +337,7 @@ export function SettingsPage() {
           </div>
         </SettingsSection>
       </div>
+      <InstallAppModal open={modalOpen} onClose={closeModal} />
     </div>
   );
 }

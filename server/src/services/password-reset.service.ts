@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../db/prisma.js';
-import { env, isProd } from '../config/env.js';
+import { env, isProd, primaryClientUrl } from '../config/env.js';
 import { createHmac } from 'node:crypto';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -34,7 +34,7 @@ export async function requestReset(email: string): Promise<ForgotResult> {
   await prisma.passwordResetToken.create({
     data: { userId: user.id, tokenHash: keyedHash(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) },
   });
-  const resetUrl = `${env.CLIENT_ORIGIN}/reset?token=${token}`;
+  const resetUrl = `${primaryClientUrl}/reset?token=${token}`;
   if (!isProd) {
     console.info(`[password-reset] link for ${email}: ${resetUrl}`);
     return { sent: true, resetUrl };

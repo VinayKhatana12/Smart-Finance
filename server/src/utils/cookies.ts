@@ -13,14 +13,15 @@ export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000; // rotating refresh token
 // there, while the web app keeps the stricter Lax. Configurable via env.
 const sameSite: CookieOptions['sameSite'] =
   env.COOKIE_SAMESITE === 'none' ? 'none' : 'lax';
+const secure = env.COOKIE_SECURE === 'auto' ? isProd : env.COOKIE_SECURE === 'true';
 
 export function accessCookieOptions(): CookieOptions {
-  return { httpOnly: true, secure: isProd, sameSite, path: '/', maxAge: ACCESS_TTL_MS };
+  return { httpOnly: true, secure, sameSite, path: '/', maxAge: ACCESS_TTL_MS };
 }
 
 /** The refresh cookie only ever travels to the auth endpoints. */
 export function refreshCookieOptions(): CookieOptions {
-  return { httpOnly: true, secure: isProd, sameSite, path: '/api/v1/auth', maxAge: REFRESH_TTL_MS };
+  return { httpOnly: true, secure, sameSite, path: '/api/v1/auth', maxAge: REFRESH_TTL_MS };
 }
 
 export function accessCookieClearOptions(): CookieOptions {
@@ -34,5 +35,5 @@ export function refreshCookieClearOptions(): CookieOptions {
 }
 
 export function csrfCookieOptions(): CookieOptions {
-  return { httpOnly: false, secure: isProd, sameSite, path: '/', maxAge: REFRESH_TTL_MS };
+  return { httpOnly: false, secure, sameSite, path: '/', maxAge: REFRESH_TTL_MS };
 }

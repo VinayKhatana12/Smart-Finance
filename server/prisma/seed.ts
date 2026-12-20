@@ -4,25 +4,9 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
+import { SYSTEM_CATEGORIES, ensureSystemCategories } from '../src/db/systemCategories.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
-
-const SYSTEM_CATEGORIES: Array<{ name: string; type: 'INCOME' | 'EXPENSE'; icon: string; color: string }> = [
-  { name: 'Salary', type: 'INCOME', icon: 'briefcase', color: '#2f7a45' },
-  { name: 'Freelance', type: 'INCOME', icon: 'pen', color: '#2a8798' },
-  { name: 'Investment', type: 'INCOME', icon: 'trending-up', color: '#1d5fd6' },
-  { name: 'Other income', type: 'INCOME', icon: 'plus', color: '#5c6064' },
-  { name: 'Groceries', type: 'EXPENSE', icon: 'basket', color: '#1d5fd6' },
-  { name: 'Eating out', type: 'EXPENSE', icon: 'cup', color: '#b45309' },
-  { name: 'Transport', type: 'EXPENSE', icon: 'bus', color: '#2a8798' },
-  { name: 'Housing', type: 'EXPENSE', icon: 'home', color: '#7c4a03' },
-  { name: 'Utilities', type: 'EXPENSE', icon: 'bolt', color: '#0a3a80' },
-  { name: 'Health', type: 'EXPENSE', icon: 'heart', color: '#c41c29' },
-  { name: 'Entertainment', type: 'EXPENSE', icon: 'film', color: '#6d28d9' },
-  { name: 'Shopping', type: 'EXPENSE', icon: 'bag', color: '#be185d' },
-  { name: 'Education', type: 'EXPENSE', icon: 'book', color: '#1d4ed8' },
-  { name: 'Other', type: 'EXPENSE', icon: 'tag', color: '#5c6064' },
-];
 
 /**
  * Idempotent seed:
@@ -33,19 +17,7 @@ const SYSTEM_CATEGORIES: Array<{ name: string; type: 'INCOME' | 'EXPENSE'; icon:
  * referenced by the product UI as sample content. Run with `npm run db:seed`.
  */
 async function main(): Promise<void> {
-  let created = 0;
-  for (const category of SYSTEM_CATEGORIES) {
-    const existing = await prisma.category.findFirst({
-      where: { userId: null, name: category.name, type: category.type },
-      select: { id: true },
-    });
-    if (existing) {
-      await prisma.category.update({ where: { id: existing.id }, data: { icon: category.icon, color: category.color } });
-    } else {
-      await prisma.category.create({ data: { userId: null, ...category } });
-      created++;
-    }
-  }
+  const created = await ensureSystemCategories(prisma);
   console.info(`seeded ${created} new system categories (${SYSTEM_CATEGORIES.length} total)`);
 
   const email = 'demo@smartfinance.local';

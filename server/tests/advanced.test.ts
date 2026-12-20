@@ -233,6 +233,16 @@ describe('reports v1: monthly, annual, income, expense, savings, PDF', () => {
 
 describe('assistant v1', () => {
   it('answers "where did I spend the most" from real data (rule-based, no API key)', async () => {
+    const cat = await a.get('/api/v1/categories');
+    const food = cat.body.data.categories.find((c: { name: string }) => c.name === 'Groceries');
+    const today = new Date().toISOString().slice(0, 10);
+    await post(
+      a,
+      '/api/v1/transactions',
+      { accountId, categoryId: food.id, type: 'EXPENSE', amountPaise: 50000, description: 'Current month food', transactionDate: today },
+      token,
+    );
+
     const res = await post(a, '/api/v1/assistant/ask', { question: 'Where did I spend the most money?' }, token);
     expect(res.status).toBe(200);
     expect(res.body.data.source).toBe('rules');

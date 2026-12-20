@@ -1,19 +1,22 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useMe, useLogout } from '../../features/auth/hooks';
 import { cn } from '../../lib/cn';
 import { LogoMark } from '../Logo';
+import { InstallAppModal, useInstallAction } from '../InstallAppModal';
 import {
   BellIcon,
   BudgetsIcon,
+  CloseIcon,
   DashboardIcon,
   GoalsIcon,
+  InstallIcon,
   ReportsIcon,
   SettingsIcon,
   TransactionsIcon,
   WalletIcon,
 } from '../icons';
 import { useUnreadCount } from '../../features/notifications/hooks';
-import { usePwa } from '../../lib/pwa';
 import { useToast } from '../ui/Toaster';
 
 interface Destination {
@@ -78,11 +81,45 @@ function RailLink({ destination, compact }: { destination: Destination; compact:
  */
 export function AppLayout() {
   const { data } = useMe();
-  const { online, syncStatus, pendingCount, syncNow } = usePwa();
+  const {
+    online,
+    syncStatus,
+    pendingCount,
+    syncNow,
+    needRefresh,
+    updateApp,
+    canPromptInstall,
+    isInstalled,
+    platform,
+    modalOpen,
+    closeModal,
+    triggerInstall,
+  } = useInstallAction();
   const unread = useUnreadCount();
   const logout = useLogout();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const [installDismissed, setInstallDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('sf-install-dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissInstallBanner = () => {
+    setInstallDismissed(true);
+    try {
+      localStorage.setItem('sf-install-dismissed', '1');
+    } catch {
+      // ignore storage failure in private browsing
+    }
+  };
+
+  const showMobileInstallBanner =
+    !isInstalled &&
+    !installDismissed &&
+    (canPromptInstall || platform === 'ios' || platform === 'android');
 
   const handleSignOut = () => {
     logout.mutate(undefined, {
@@ -112,6 +149,17 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="flex flex-col items-center gap-3 border-t border-rule pt-3">
+          {!isInstalled ? (
+            <button
+              type="button"
+              onClick={() => void triggerInstall()}
+              aria-label="Install app"
+              title="Install app"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-active/60 hover:text-ink"
+            >
+              <InstallIcon />
+            </button>
+          ) : null}
           <RailLink destination={DESTINATIONS[7]!} compact />
           <button
             type="button"
@@ -154,8 +202,29 @@ export function AppLayout() {
         </div>
       ) : null}
 
+      {/* App update available banner */}
+      {needRefresh ? (
+        <div
+          role="status"
+          className="sticky top-0 z-50 border-b border-line bg-raised px-4 py-2 text-center text-[13px] text-ink md:pl-[72px]"
+          style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
+        >
+          A new version of Smart Finance is ready.
+          <button
+            type="button"
+            onClick={() => void updateApp()}
+            className="ml-3 cursor-pointer font-medium text-accent-ink hover:underline"
+          >
+            Reload
+          </button>
+        </div>
+      ) : null}
+
       {/* Phone top bar */}
-      <header className="sticky top-0 z-40 flex h-12 items-center gap-2 border-b border-line bg-ground px-4 md:hidden">
+      <header
+        className="sticky top-0 z-40 flex min-h-12 items-center gap-2 border-b border-line bg-ground px-4 md:hidden"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <LogoMark size={24} />
         <span className="text-[15px] font-semibold text-ink">Smart Finance</span>
         <span className="ml-auto flex items-center gap-3 text-[13px] font-medium text-muted">
@@ -174,6 +243,34 @@ export function AppLayout() {
         </span>
       </header>
 
+      {/* Phone install prompt banner: dismissible, shown only before installation */}
+      {showMobileInstallBanner ? (
+        <div
+          role="region"
+          aria-label="Install Smart Finance"
+          className="flex items-center justify-between gap-2 border-b border-line bg-raised px-4 py-2 text-[13px] text-ink md:hidden"
+        >
+          <span className="truncate">Install Smart Finance on this device</span>
+          <span className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void triggerInstall()}
+              className="cursor-pointer font-medium text-accent-ink hover:underline"
+            >
+              Install
+            </button>
+            <button
+              type="button"
+              onClick={dismissInstallBanner}
+              aria-label="Dismiss install banner"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-active hover:text-ink"
+            >
+              <CloseIcon width={14} height={14} />
+            </button>
+          </span>
+        </div>
+      ) : null}
+
       <main className="pb-20 md:pb-0 md:pl-14">
         <div className="mx-auto w-full max-w-[1200px] px-5 py-6 md:px-8">
           <Outlet />
@@ -190,6 +287,7 @@ export function AppLayout() {
           <RailLink key={destination.to} destination={destination} compact={false} />
         ))}
       </nav>
+      <InstallAppModal open={modalOpen} onClose={closeModal} />
     </div>
   );
 }

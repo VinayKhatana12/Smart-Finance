@@ -163,3 +163,13 @@ export function ArrowRightIcon(props: SVGProps<SVGSVGElement>): React.JSX.Elemen
     </Icon>
   );
 }
+
+export function InstallIcon(props: SVGProps<SVGSVGElement>): React.JSX.Element {
+  return (
+    <Icon {...props}>
+      <path d="M12 4.5v10" />
+      <path d="m8 10.5 4 4 4-4" />
+      <path d="M5 16.5v1.5A1.5 1.5 0 0 0 6.5 19.5h11a1.5 1.5 0 0 0 1.5-1.5v-1.5" />
+    </Icon>
+  );
+}

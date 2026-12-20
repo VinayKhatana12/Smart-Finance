@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/apiClient';
 import { signupSchema, type SignupValues } from '../../schemas/auth';
 import { CURRENCIES } from '../../types';
 import { LogoMark } from '../../components/Logo';
+import { InstallAppModal, useInstallAction } from '../../components/InstallAppModal';
 import { Button } from '../../components/ui/Button';
 import { Field, Input, PasswordInput, Select } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toaster';
@@ -14,6 +15,7 @@ export function SignupPage() {
   const signup = useSignup();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { isInstalled, modalOpen, closeModal, triggerInstall } = useInstallAction();
 
   const {
     register,
@@ -108,13 +110,25 @@ export function SignupPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-sm text-muted">
-          Already have an account?{' '}
-          <Link to="/login" className="font-medium text-accent-ink hover:underline">
-            Sign in
-          </Link>
+        <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+          <span>
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-accent-ink hover:underline">
+              Sign in
+            </Link>
+          </span>
+          {!isInstalled ? (
+            <button
+              type="button"
+              onClick={() => void triggerInstall()}
+              className="cursor-pointer font-medium text-accent-ink hover:underline"
+            >
+              Install on this device
+            </button>
+          ) : null}
         </p>
       </div>
+      <InstallAppModal open={modalOpen} onClose={closeModal} />
     </div>
   );
 }

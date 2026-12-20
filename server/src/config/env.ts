@@ -11,6 +11,8 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   CLIENT_URL: z.string().default(''),
   COOKIE_SAMESITE: z.enum(['lax', 'none']).default('lax'),
+  COOKIE_SECURE: z.enum(['auto', 'true', 'false']).default('auto'),
+  SERVE_CLIENT: z.enum(['auto', 'true', 'false']).default('auto'),
   JWT_ACCESS_SECRET: z.string().default(''),
   JWT_REFRESH_SECRET: z.string().default(''),
 });
@@ -50,6 +52,16 @@ if (isProd && env.DATABASE_URL === '') {
   process.exit(1);
 }
 
-export const corsOrigins = env.CLIENT_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
+export const corsOrigins = env.CLIENT_ORIGIN.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+export const primaryClientUrl = (
+  env.CLIENT_URL ||
+  corsOrigins.find((origin) => !origin.includes('*')) ||
+  'http://localhost:5173'
+)
+  .trim()
+  .replace(/\/+$/, '');
 
 export { env };

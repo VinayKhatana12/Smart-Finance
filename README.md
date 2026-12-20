@@ -103,12 +103,35 @@ npx prisma migrate deploy
 npm run db:seed                # prints the demo login once
 cd ..
 
-# 4. Run web (API :4000 + Vite :5173 with proxy)
+# 4. Run web (API :4000 + Vite :5173 with proxy and dev PWA manifest/SW)
 npm run dev
+
+# Or expose the Vite dev server on your local Wi-Fi network:
+npm run dev:lan
 ```
 
 Open http://localhost:5173 — sign up and the Overview, Accounts, Transactions,
 Budgets, Goals, Reports, Notifications, Insights and Settings pages are live against real data.
+
+## Installing on any device
+
+Smart Finance is built as a universal **Progressive Web App (PWA)** plus an optional native **Android APK/AAB**:
+
+- **Windows / macOS / Linux / Chromebook (Chrome, Edge, Brave):** open the app, click **Install app** (or the install icon in the address bar).
+- **macOS Safari (Sonoma+):** **File → Add to Dock…**
+- **Android (Chrome, Edge, Samsung Internet):** tap **Install app** (or **⋮ → Install app**), or build the native APK below.
+- **iPhone & iPad (Safari / iOS 16.4+):** tap **Share → Add to Home Screen → Add**.
+
+> **Note for mobile/remote devices:** Browsers require **HTTPS** (or `localhost` on the same computer) to install a PWA and run its offline service worker.
+
+### Single-server PWA build (API + web app on one origin)
+
+```bash
+npm run build
+npm run start:pwa          # serves both client/dist and /api/v1 on :4000
+```
+
+Running the built app and API from one HTTPS origin avoids cross-site cookie restrictions (including iOS Safari ITP) and works out of the box behind any reverse proxy, Render/Railway host, or HTTPS tunnel.
 
 ## Builds
 

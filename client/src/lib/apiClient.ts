@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? '';
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 // In a packaged Android build the API must be reachable over HTTPS; a clear-text
 // URL in a release build would leak the session. Debug/local (10.0.2.2) is fine.

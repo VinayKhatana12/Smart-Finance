@@ -4,8 +4,11 @@ import { RouterProvider } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { ToastProvider } from './components/ui/Toaster';
+import { initPwa } from './lib/pwa';
 import { router } from './App';
 import './index.css';
+
+initPwa();
 
 // Android hardware back button: navigate in-app when possible, otherwise let
 // the app minimize. Only active inside the native shell (no-op on web).
